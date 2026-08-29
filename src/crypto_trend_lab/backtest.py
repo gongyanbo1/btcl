@@ -256,7 +256,13 @@ def run_backtest(market: MarketData, cfg: Config) -> BacktestResult:
             raw = stop_raw_price(float(row["open"]), float(row["high"]), float(row["low"]), pos)
             if raw is None:
                 continue
-            reason = stop_reason(pos, raw, float(row["open"]))
+            reason = stop_reason(
+                pos,
+                raw,
+                float(row["open"]),
+                bar_high=float(row["high"]),
+                bar_low=float(row["low"]),
+            )
             fill = make_fill(
                 raw, pos.qty, pos.side, False, cfg.slippage_for(pos.tier), cfg.taker_fee
             )
@@ -270,7 +276,7 @@ def run_backtest(market: MarketData, cfg: Config) -> BacktestResult:
                 continue
             row = ps.fourh_by_ts[ts]
             atr = row.get("atr")
-            if name in port.positions and pd.notna(atr):
+            if name in port.positions and pd.notna(atr) and cfg.trail_atr_mult > 0:
                 port.trail_stop(name, float(row["close"]), float(atr))
 
             regime = str(row.get("daily_regime") or REGIME_RANGING)

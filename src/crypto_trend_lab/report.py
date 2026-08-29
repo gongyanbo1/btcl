@@ -36,15 +36,19 @@ degree of freedom. Nothing below is a return forecast.
   (`merge_asof` backward). The 20:00–00:00 4h bar therefore sees that
   day's completed daily filter; earlier 4h bars see the previous day.
 - Missing historical funding at a timestamp is treated as 0 (no invented rate).
-- Funding is applied on a 4h open when a historical OKX rate exists at that
-  timestamp (typically 00:00/08:00/16:00 UTC). ccxt maps OKX `realizedRate`
-  into `fundingRate`. Cost *numbers* stay taker 5bps / core slip 5bps /
-  satellite slip 10bps; they are not OKX VIP schedule.
-- OKX public `funding-rate-history` only returned ~3 months of rates
-  (from 2026-05-25 in this fetch). Older timestamps get funding 0. Rates
-  are not invented. OKX swap listTimes observed: BTC/ETH/XRP 2019-11-12,
-  SOL 2021-01-22, BNB 2022-12-23. Daily history in this fetch starts
-  2020-01-01 for BTC/ETH/XRP (no 2019 klines returned).
+- Funding is applied on a 4h open when a cached historical rate exists at
+  that timestamp (typically 00:00/08:00/16:00 UTC).
+- Funding sources (data, not strategy): (1) OKX public
+  `funding-rate-history` via ccxt (this fetch: from 2026-05-25, ~3 months);
+  (2) gap-fill from Binance USDT-M public monthly `fundingRate` zips at
+  `data.binance.vision` (`config/v0.yaml` key `data.funding_gapfill:
+  binance_vision`). OKX wins on the same timestamp. Rates are not
+  invented. 404 months (pre-listing) are skipped.
+- Cost *numbers* stay taker 5bps / core slip 5bps / satellite slip 10bps;
+  they are not OKX or Binance VIP schedules.
+- OKX swap listTimes observed: BTC/ETH/XRP 2019-11-12, SOL 2021-01-22,
+  BNB 2022-12-23. Daily history in this fetch starts 2020-01-01 for
+  BTC/ETH/XRP (no 2019 klines returned).
 
 ## Signals
 
@@ -81,12 +85,14 @@ degree of freedom. Nothing below is a return forecast.
   assumed to hit the stop first.
 - Stop fill: if the bar opens through the stop, fill at that open (then
   slippage); else fill at the stop price (then slippage).
-- ATR trail: after each 4h close, ratchet the stop toward price to
-  `close ∓ trail_atr_mult * ATR` and never loosen. Initial stop remains
-  `fill ± 1.5 * ATR`. The 0.25 multiplier can tighten the stop quickly;
-  it is the locked config value, not a tuned one.
-- Intrabar stop uses the stop in force at the bar open (trail updates at
-  the prior close). Same-bar as entry can still stop out.
+- ATR trail is **off** when `trail_atr_mult <= 0`. That is the
+  text-faithful v0.1 default (spec-compliance fix, not a tuned value).
+  A positive multiplier would ratchet the stop to `close ∓ mult * ATR`
+  after each 4h close; diagnosis showed that extra caused fee/churn
+  death. See `reports/v0/diagnosis/`.
+- Intrabar stop uses the initial 1.5 ATR stop in force at the bar open.
+  Same-bar as entry can still stop out. Filter-flip exits fill at the
+  next 4h open.
 - Open positions at end of available data flatten at the last close
   (`reason=end_of_data`). No extra candle is invented.
 - Min notional $10; smaller sizes are skipped.
@@ -99,6 +105,11 @@ degree of freedom. Nothing below is a return forecast.
   `reports/v0/wf/`. Holdout is unused for selection and for WFE.
 - Grid segment 3 (SMA ∈ {150,200,250} × lookback ∈ {15,20,30}) writes
   `reports/v0/grid/`. Design+validate only. No winner. Holdout unused.
+  Historical artifact under trail 0.25. All 9 Sharpes negative: no
+  usable plateau. Locked SMA 200 / lookback 20 is the written spec,
+  not a selected cell.
+- Diagnosis (trail 0.25 vs no-trail, design+validate) is under
+  `reports/v0/diagnosis/`. Text-faithful v0.1 has no ATR trail.
 
 ## Runtime notes
 
@@ -229,6 +240,9 @@ def write_reports(
     notes = list(result.warnings)
     if extra_notes:
         notes.extend(extra_notes)
+    notes.append("config_file=config/v0.yaml (playbook settings.yaml → this file)")
+    notes.append(f"trail_atr_mult={cfg.trail_atr_mult} (0 means off)")
+    notes.append(f"daily_sma={cfg.daily_sma} breakout_lookback={cfg.breakout_lookback} atr_stop_mult={cfg.atr_stop_mult}")
     notes.append(f"trade_count={len(result.portfolio.trades)}")
     notes.append(f"skip_log_n={len(result.portfolio.skip_log)}")
     notes.append(

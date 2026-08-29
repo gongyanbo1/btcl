@@ -331,16 +331,19 @@ def fetch_and_cache(cfg: Config, root: Path | None = None, exchange=None) -> Mar
 
 
 def load_or_fetch(cfg: Config, root: Path | None = None, fetch: bool = True) -> MarketData:
+    from crypto_trend_lab.funding_archive import attach_funding_gapfill
+
     cached = load_cached(cfg, root)
     if cached.has_ohlcv() and cached.source == "cache":
-        return cached
+        return attach_funding_gapfill(cached, cfg, root=root, fetch=fetch)
     if not fetch:
         cached.warnings.append(
             "DOWNLOAD SKIPPED. Cache incomplete. Refusing to fabricate prices."
         )
-        return cached
+        return attach_funding_gapfill(cached, cfg, root=root, fetch=False)
     try:
-        return fetch_and_cache(cfg, root)
+        live = fetch_and_cache(cfg, root)
+        return attach_funding_gapfill(live, cfg, root=root, fetch=True)
     except DataUnavailableError as exc:
         cached.warnings.append(str(exc))
         cached.warnings.append(
@@ -352,4 +355,4 @@ def load_or_fetch(cfg: Config, root: Path | None = None, fetch: bool = True) -> 
             "LIVE DOWNLOAD FAILED. Not fabricating prices. See data/README.md.",
             file=sys.stderr,
         )
-        return cached
+        return attach_funding_gapfill(cached, cfg, root=root, fetch=fetch)

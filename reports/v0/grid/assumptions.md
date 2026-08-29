@@ -38,3 +38,4 @@ Market-wide only: one (SMA, lookback) pair for all five coins.
 - conclusion_kind=plateau
 - selected_winner=(none)
 - holdout_used=False
+- historical: cells were run with trail_atr_mult=0.25. Not re-run. All 9 Sharpes are negative. No usable plateau for locking params. Locked v0.1 stays SMA 200 / lookback 20 from the written spec, not from this grid.

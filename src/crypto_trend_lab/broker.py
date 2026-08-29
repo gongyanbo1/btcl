@@ -27,6 +27,7 @@ class Position:
     fees: float = 0.0
     funding: float = 0.0
     atr_at_entry: float = 0.0
+    initial_stop: float = 0.0
 
 
 @dataclass
@@ -186,6 +187,7 @@ class Portfolio:
             liq_price=liq,
             fees=fee,
             atr_at_entry=atr,
+            initial_stop=size.stop_price,
         )
         self.cash -= size.margin + fee
         self.positions[spec_name] = pos
@@ -234,9 +236,11 @@ class Portfolio:
         return cf
 
     def trail_stop(self, symbol: str, close: float, atr: float) -> None:
-        """Ratchet stop toward price: close ∓ trail_atr_mult * ATR. Never loosen."""
+        """Ratchet stop toward price. No-op when trail_atr_mult <= 0 (off)."""
         pos = self.positions.get(symbol)
         if pos is None or not pd.notna(atr) or atr <= 0:
+            return
+        if self.cfg.trail_atr_mult <= 0:
             return
         offset = self.cfg.trail_atr_mult * atr
         if pos.side > 0:
@@ -289,11 +293,30 @@ def stop_raw_price(bar_open: float, bar_high: float, bar_low: float, pos: Positi
     return None
 
 
-def stop_reason(pos: Position, raw_px: float, bar_open: float) -> str:
-    if pos.liq_price is None:
+def stop_reason(
+    pos: Position,
+    raw_px: float,
+    bar_open: float,
+    bar_high: float | None = None,
+    bar_low: float | None = None,
+) -> str:
+    """Classify stop vs trail vs liquidation.
+
+    If the bar would have hit the *initial* 1.5 ATR stop, label `stop`.
+    If only a tightened trail level was hit, label `trail`.
+    """
+    if pos.side > 0:
+        if pos.liq_price is not None and bar_open <= pos.liq_price:
+            return "liquidation"
+        init = pos.initial_stop if pos.initial_stop else pos.stop
+        low = bar_low if bar_low is not None else raw_px
+        if bar_open <= init or low <= init:
+            return "stop"
+        return "trail"
+    if pos.liq_price is not None and bar_open >= pos.liq_price:
+        return "liquidation"
+    init = pos.initial_stop if pos.initial_stop else pos.stop
+    high = bar_high if bar_high is not None else raw_px
+    if bar_open >= init or high >= init:
         return "stop"
-    if pos.side > 0 and bar_open <= pos.liq_price:
-        return "liquidation"
-    if pos.side < 0 and bar_open >= pos.liq_price:
-        return "liquidation"
-    return "stop"
+    return "trail"

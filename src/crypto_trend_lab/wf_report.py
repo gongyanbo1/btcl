@@ -21,7 +21,7 @@ from crypto_trend_lab.walkforward import (
 WF_ASSUMPTIONS = """# Walk-forward segment 2 (fixed parameters)
 
 Not a forecast. Not an optimizer. Parameters are the locked v0.1 set
-(SMA 200, slope 5, Donchian 20, ATR 14 / 1.5 stop / 0.25 trail). No
+(SMA 200, slope 5, Donchian 20, ATR 14 / 1.5 stop, no trail). No
 grid. No selection in any test window. Holdout is not used to pick
 anything.
 

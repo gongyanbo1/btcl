@@ -24,6 +24,12 @@ data/raw/ETHUSDT_1d.csv
 CSV columns for OHLCV: `timestamp,open,high,low,close,volume,quote_volume`
 (UTC). Funding: `timestamp,funding_rate`.
 
+OKX public funding history is ~3 months. Older timestamps are filled
+from Binance USDT-M public monthly zips
+(`data.binance.vision/.../fundingRate/`). Cached separately as
+`*_funding_binance_vision.csv`. Merge prefers OKX on overlap. This is a
+data-source assumption, not a strategy change. Rates are not invented.
+
 Public config names (`BTC/USDT:USDT`, …) match ccxt unified OKX swap
 ids. Native instrument ids are `BTC-USDT-SWAP`, `ETH-USDT-SWAP`,
 `SOL-USDT-SWAP`, `BNB-USDT-SWAP`, `XRP-USDT-SWAP`.

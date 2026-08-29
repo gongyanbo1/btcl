@@ -73,3 +73,14 @@ python research/run_grid.py --no-fetch
 ```
 
 Writes `reports/v0/grid/` (9-cell table, Sharpe heatmap, conclusion).
+That grid is a historical artifact (run under `trail_atr_mult: 0.25`).
+It does not select a winner.
+
+## Acceptance playbook (`reports/v0/acceptance/`)
+
+Day 0 engine gate → Step 1 validate-only (holdout covered) → Step 2
+walk-forward → Step 3 grid map (no winner) → Step 4 holdout once →
+Step 5 paper checklist (not executed here).
+
+Locked config file is `config/v0.yaml` (the playbook's `settings.yaml`).
+Numbers and assumptions only. No return promises.

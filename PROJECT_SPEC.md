@@ -20,7 +20,9 @@ choice is used and recorded in `reports/v0/assumptions.md`.
    - Entry on 4h 20-period close breakout (Donchian: close breaks prior 20-bar high/low, not including the current bar).
    - Stop = 1.5 * ATR(14) on the 4h series.
    - Exit when the daily filter flips (including into ranging).
-   - Trail ATR multiplier 0.25 is in the config; implement a simple ATR trail if it fits without changing the locked rules, otherwise document it in assumptions.
+   - Written stop/exit is initial 1.5 ATR stop plus filter-flip flatten only.
+     `trail_atr_mult: 0` means off (text-faithful v0.1). A non-zero value
+     is an extra vs the written rules and is not the default.
    - Satellites MUST be in the same direction as the BTC daily filter. When BTC is ranging, satellites may NOT open new positions.
 8. Portfolio risk:
    - Risk per symbol 0.7% of trend budget equity
@@ -31,7 +33,7 @@ choice is used and recorded in `reports/v0/assumptions.md`.
 9. No new entry on a symbol if it has fewer than 200 daily bars, or if 30-day perpetual quote volume is below $200M.
 10. Output reports under `reports/v0/`: csv, png, and `assumptions.md`.
 11. Provide pytest. Tests MUST prove that mutating future klines does not change past signals.
-12. Data: pull OKX USDT-margined perpetual swaps via ccxt for 1d, 4h, and funding. If the network is unavailable, use CSV placeholders and fail loudly — NEVER fabricate prices. Venue is a data-source assumption, not a strategy change.
+12. Data: pull OKX USDT-margined perpetual swaps via ccxt for 1d, 4h, and funding. If the network is unavailable, use CSV placeholders and fail loudly — NEVER fabricate prices. Venue is a data-source assumption, not a strategy change. OKX public funding history is ~3 months; gaps may be filled from the public Binance USDT-M `data.binance.vision` monthly fundingRate archive (`config/v0.yaml` `data.funding_gapfill`). Locked config file is `config/v0.yaml` (the playbook's `settings.yaml`).
 13. Do not promise annualized returns. Reports list numbers and assumptions only.
 
 ## Capital

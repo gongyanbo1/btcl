@@ -1,0 +1,3 @@
+variant,trade_count,avg_hold_hours,median_hold_hours,fee_sum,funding_sum,pnl_sum,reason_stop,reason_trail,reason_filter_flip,reason_liquidation,reason_end_of_data,reason_other,holdout_used
+trail_0.25,927,5.35059331175836,4.0,5587.135856347982,0.0,-3879.223151571354,134,793,0,0,0,0,False
+no_trail,87,679.9080459770115,48.0,3211.4649469771343,0.0,163923.6262084869,70,0,17,0,0,0,False

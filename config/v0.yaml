@@ -38,6 +38,11 @@ strategy:
 
 data:
   exchange: okx
+  # Playbook settings.yaml → this file (config/v0.yaml).
+  # OKX public funding history is ~3 months. Gaps filled from Binance
+  # USDT-M public monthly zips (data.binance.vision). OKX wins on overlap.
+  # Venue mismatch is a data-source assumption, not a strategy change.
+  funding_gapfill: binance_vision
   start: "2019-01-01"
   timeframes:
     - 1d
