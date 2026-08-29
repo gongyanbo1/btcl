@@ -37,7 +37,7 @@ strategy:
   satellite_requires_btc_filter: true
 
 data:
-  exchange: binance
+  exchange: okx
   start: "2019-01-01"
   timeframes:
     - 1d

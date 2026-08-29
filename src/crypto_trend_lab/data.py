@@ -1,4 +1,4 @@
-"""Fetch and cache Binance USDT-M perps. Never fabricate prices."""
+"""Fetch and cache OKX USDT-margined perps. Never fabricate prices."""
 
 from __future__ import annotations
 
@@ -144,33 +144,52 @@ def _ms_to_ts(ms: int) -> pd.Timestamp:
     return pd.Timestamp(ms, unit="ms", tz="UTC")
 
 
+# OKX market candles: max 300. History before a coin's listTime is empty.
+_TF_MS = {"1d": 86_400_000, "4h": 14_400_000}
+_OKX_OHLCV_LIMIT = 300
+_OKX_FUNDING_LIMIT = 100
+
+
 def _fetch_ohlcv_paginated(exchange, symbol: str, timeframe: str, since_ms: int) -> pd.DataFrame:
+    if timeframe not in _TF_MS:
+        raise ValueError(f"unsupported timeframe {timeframe}")
+    bar_ms = _TF_MS[timeframe]
+    step = _OKX_OHLCV_LIMIT * bar_ms
+    cursor = int(since_ms)
+    now = int(exchange.milliseconds())
     rows: list[list] = []
-    cursor = since_ms
-    limit = 1500
-    while True:
-        batch = exchange.fetch_ohlcv(symbol, timeframe=timeframe, since=cursor, limit=limit)
+    seen: set[int] = set()
+    empty_skips = 0
+    while cursor < now:
+        batch = exchange.fetch_ohlcv(symbol, timeframe=timeframe, since=cursor, limit=_OKX_OHLCV_LIMIT)
         if not batch:
-            break
-        rows.extend(batch)
-        last = batch[-1][0]
+            empty_skips += 1
+            cursor += step
+            if empty_skips > 80:
+                break
+            continue
+        empty_skips = 0
+        for r in batch:
+            ts = int(r[0])
+            if ts < since_ms or ts in seen:
+                continue
+            seen.add(ts)
+            rows.append(r)
+        last = int(batch[-1][0])
         nxt = last + 1
         if nxt <= cursor:
-            break
-        cursor = nxt
-        if len(batch) < limit:
+            cursor += step
+        else:
+            cursor = nxt
+        if last >= now - 2 * bar_ms:
             break
     if not rows:
         return _empty_ohlcv()
     # ccxt kline: [ts, o, h, l, c, vol] — quote volume is not in the unified 6-tuple.
     # Approximate quote_volume as volume * close. Documented in assumptions.
     recs = []
-    seen: set[int] = set()
     for r in rows:
         ts = int(r[0])
-        if ts in seen:
-            continue
-        seen.add(ts)
         o, h, l, c, v = (float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5]))
         recs.append(
             {
@@ -187,45 +206,55 @@ def _fetch_ohlcv_paginated(exchange, symbol: str, timeframe: str, since_ms: int)
 
 
 def _fetch_funding_paginated(exchange, symbol: str, since_ms: int) -> pd.DataFrame:
-    rows: list[dict] = []
-    cursor = since_ms
-    limit = 1000
-    while True:
-        batch = exchange.fetch_funding_rate_history(symbol, since=cursor, limit=limit)
+    """OKX funding history is newest-first. Page backward with `after`."""
+    recs: list[dict] = []
+    seen: set[int] = set()
+    after = None
+    pages = 0
+    while pages < 400:
+        params: dict = {}
+        if after is not None:
+            params["after"] = after
+        batch = exchange.fetch_funding_rate_history(
+            symbol, since=None, limit=_OKX_FUNDING_LIMIT, params=params
+        )
+        pages += 1
         if not batch:
             break
-        rows.extend(batch)
-        last = batch[-1]
-        last_ms = int(last["timestamp"])
-        nxt = last_ms + 1
-        if nxt <= cursor:
+        batch = sorted(batch, key=lambda r: int(r["timestamp"]))
+        oldest = int(batch[0]["timestamp"])
+        new_on_page = 0
+        for r in batch:
+            ts = int(r["timestamp"])
+            if ts < since_ms or ts in seen:
+                continue
+            if r.get("fundingRate") is None:
+                continue
+            seen.add(ts)
+            new_on_page += 1
+            recs.append({"timestamp": _ms_to_ts(ts), "funding_rate": float(r["fundingRate"])})
+        if oldest <= since_ms:
             break
-        cursor = nxt
-        if len(batch) < limit:
+        if after is not None and oldest >= after:
             break
-    if not rows:
+        if new_on_page == 0 and after is not None:
+            break
+        after = oldest
+    if not recs:
         return _empty_funding()
-    recs = []
-    seen: set[int] = set()
-    for r in rows:
-        ts = int(r["timestamp"])
-        if ts in seen:
-            continue
-        seen.add(ts)
-        recs.append(
-            {
-                "timestamp": _ms_to_ts(ts),
-                "funding_rate": float(r["fundingRate"]),
-            }
-        )
     return normalize_funding(pd.DataFrame(recs))
 
 
-def _make_exchange():
+def _make_exchange(exchange_id: str = "okx"):
     import ccxt
 
-    klass = getattr(ccxt, "binanceusdm", None) or ccxt.binance
-    return klass(
+    eid = str(exchange_id).lower()
+    if eid != "okx":
+        raise DataUnavailableError(
+            f"v0.1 data layer fetches OKX USDT-margined swaps only (got {exchange_id}). "
+            "No fabricated prices."
+        )
+    return ccxt.okx(
         {
             "enableRateLimit": True,
             "timeout": 30000,
@@ -234,10 +263,24 @@ def _make_exchange():
     )
 
 
+def resolve_ccxt_symbol(exchange, public_name: str) -> str:
+    """Keep public config names; map only if the venue id differs."""
+    if public_name in getattr(exchange, "markets", {}):
+        market = exchange.market(public_name)
+        native = market.get("id")
+        print(f"[fetch] {public_name} -> {native}", file=sys.stderr)
+        return public_name
+    raise DataUnavailableError(
+        f"{public_name}: not listed as an OKX USDT-margined swap. No fabricated prices."
+    )
+
+
 def fetch_and_cache(cfg: Config, root: Path | None = None, exchange=None) -> MarketData:
     """Download all locked symbols. Fail loudly; never invent prices."""
     try:
-        ex = exchange or _make_exchange()
+        ex = exchange or _make_exchange(str(cfg.get("data", "exchange", default="okx")))
+    except DataUnavailableError:
+        raise
     except Exception as exc:  # noqa: BLE001
         raise DataUnavailableError(f"ccxt exchange init failed: {exc}") from exc
 
@@ -247,22 +290,22 @@ def fetch_and_cache(cfg: Config, root: Path | None = None, exchange=None) -> Mar
         raise DataUnavailableError(
             "EXCHANGE UNAVAILABLE — no fabricated prices written. "
             f"{type(exc).__name__}: {exc}\n"
-            "If this is HTTP 451, Binance is blocking this location. "
-            "Re-run `python -m crypto_trend_lab.fetch` from an allowed network. "
+            "Re-run `python -m crypto_trend_lab.fetch` when OKX is reachable. "
             "See data/README.md."
         ) from exc
 
-    market = MarketData(source="ccxt")
+    market = MarketData(source="okx")
     errors: list[str] = []
     for spec in cfg.symbols:
         paths = cache_paths(spec, root)
         try:
+            ccxt_symbol = resolve_ccxt_symbol(ex, spec.name)
             print(f"[fetch] {spec.name} 1d ...", file=sys.stderr)
-            daily = _fetch_ohlcv_paginated(ex, spec.name, "1d", _since_ms(cfg.data_start))
+            daily = _fetch_ohlcv_paginated(ex, ccxt_symbol, "1d", _since_ms(cfg.data_start))
             print(f"[fetch] {spec.name} 4h ...", file=sys.stderr)
-            fourh = _fetch_ohlcv_paginated(ex, spec.name, "4h", _since_ms(cfg.data_start))
+            fourh = _fetch_ohlcv_paginated(ex, ccxt_symbol, "4h", _since_ms(cfg.data_start))
             print(f"[fetch] {spec.name} funding ...", file=sys.stderr)
-            funding = _fetch_funding_paginated(ex, spec.name, _since_ms(cfg.data_start))
+            funding = _fetch_funding_paginated(ex, ccxt_symbol, _since_ms(cfg.data_start))
             if daily.empty or fourh.empty:
                 raise DataUnavailableError(
                     f"{spec.name}: empty OHLCV from exchange (daily={len(daily)} fourh={len(fourh)})"

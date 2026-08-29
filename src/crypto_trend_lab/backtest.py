@@ -8,7 +8,7 @@ import pandas as pd
 
 from crypto_trend_lab.broker import PendingOrder, Portfolio, stop_raw_price, stop_reason
 from crypto_trend_lab.config import PROCESS_ORDER, Config
-from crypto_trend_lab.costs import is_funding_timestamp, make_fill
+from crypto_trend_lab.costs import make_fill
 from crypto_trend_lab.data import MarketData
 from crypto_trend_lab.eligibility import is_eligible
 from crypto_trend_lab.signals import (
@@ -232,8 +232,8 @@ def run_backtest(market: MarketData, cfg: Config) -> BacktestResult:
                 float(atr),
             )
 
-        # 2) Funding at 00/08/16 UTC using historical rates only (missing = 0).
-        if cfg.funding_enabled and is_funding_timestamp(ts):
+        # 2) Funding: apply a historical rate only when one exists at this 4h open.
+        if cfg.funding_enabled:
             for name in list(port.positions):
                 ps = prepared.get(name)
                 if ps is None or ts not in ps.fourh_by_ts:

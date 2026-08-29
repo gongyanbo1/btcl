@@ -31,7 +31,7 @@ choice is used and recorded in `reports/v0/assumptions.md`.
 9. No new entry on a symbol if it has fewer than 200 daily bars, or if 30-day perpetual quote volume is below $200M.
 10. Output reports under `reports/v0/`: csv, png, and `assumptions.md`.
 11. Provide pytest. Tests MUST prove that mutating future klines does not change past signals.
-12. Data: pull Binance USDT-M perps via ccxt for 1d, 4h, and funding. If the network is unavailable, use CSV placeholders and fail loudly — NEVER fabricate prices.
+12. Data: pull OKX USDT-margined perpetual swaps via ccxt for 1d, 4h, and funding. If the network is unavailable, use CSV placeholders and fail loudly — NEVER fabricate prices. Venue is a data-source assumption, not a strategy change.
 13. Do not promise annualized returns. Reports list numbers and assumptions only.
 
 ## Capital

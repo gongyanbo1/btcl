@@ -21,20 +21,25 @@ degree of freedom. Nothing below is a return forecast.
 
 ## Data
 
-- Source: Binance USDT-M perps via ccxt (`binanceusdm` / `binance` swap).
+- Source: OKX USDT-margined perpetual swaps via ccxt (`okx`, defaultType=swap).
+  Venue change is a data-source assumption, not a strategy change. Public
+  symbols stay `BTC/USDT:USDT` etc.; native ids are `*-USDT-SWAP`.
 - Cached under `data/raw/` as CSV. If download fails, reports are written
   for empty/skipped splits and this file records the failure. Prices are
   never fabricated.
 - ccxt unified OHLCV has no quote-volume field. `quote_volume` is
-  approximated as `volume * close` for the 30-day eligibility sum.
+  approximated as `volume * close` (ccxt volume treated as base units;
+  OKX contractSize is not applied). Used for the 30-day eligibility sum.
 - Candle timestamps are period open, UTC. Daily close_time = open + 1d.
   4h close_time = open + 4h.
 - A 4h bar uses the last daily bar whose close_time <= that 4h close_time
   (`merge_asof` backward). The 20:00–00:00 4h bar therefore sees that
   day's completed daily filter; earlier 4h bars see the previous day.
 - Missing historical funding at a timestamp is treated as 0 (no invented rate).
-- Funding is applied at 00:00/08:00/16:00 UTC on open positions, using the
-  cached rate at that timestamp when present, marked on the 4h open.
+- Funding is applied on a 4h open when a historical OKX rate exists at that
+  timestamp (typically 00:00/08:00/16:00 UTC). ccxt maps OKX `realizedRate`
+  into `fundingRate`. Cost *numbers* stay taker 5bps / core slip 5bps /
+  satellite slip 10bps; they are not OKX VIP schedule.
 
 ## Signals
 

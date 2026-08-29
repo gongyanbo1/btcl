@@ -13,10 +13,10 @@ Rules that must travel together:
 4. Parameters are market-wide, not per-coin
 5. Universe is locked before any numbers are run
 
-Exchange symbols (Binance USDT-M perps):
+Public symbols (OKX USDT-margined perpetual swaps; ccxt unified ids):
 
-- BTC/USDT:USDT (core)
-- ETH/USDT:USDT (core)
-- SOL/USDT:USDT (satellite)
-- BNB/USDT:USDT (satellite)
-- XRP/USDT:USDT (satellite)
+- BTC/USDT:USDT (core) — native BTC-USDT-SWAP
+- ETH/USDT:USDT (core) — native ETH-USDT-SWAP
+- SOL/USDT:USDT (satellite) — native SOL-USDT-SWAP
+- BNB/USDT:USDT (satellite) — native BNB-USDT-SWAP
+- XRP/USDT:USDT (satellite) — native XRP-USDT-SWAP

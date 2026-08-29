@@ -16,8 +16,9 @@ pip install -e ".[dev]"
 
 ## Fetch data
 
-Downloads Binance USDT-M perpetual OHLCV (1d, 4h) and funding history via
-ccxt, then caches CSV under `data/raw/`.
+Downloads OKX USDT-margined perpetual OHLCV (1d, 4h) and funding history
+via ccxt, then caches CSV under `data/raw/`. Public symbols stay
+`BTC/USDT:USDT` etc. (OKX native ids are `BTC-USDT-SWAP`, …).
 
 ```bash
 python -m crypto_trend_lab.fetch

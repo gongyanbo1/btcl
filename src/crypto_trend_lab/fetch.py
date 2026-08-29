@@ -1,4 +1,4 @@
-"""CLI: download Binance USDT-M perps. Fail loudly. Never fabricate prices."""
+"""CLI: download OKX USDT-margined perps. Fail loudly. Never fabricate prices."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from crypto_trend_lab.data import DataUnavailableError, fetch_and_cache
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="Fetch Binance USDT-M data for v0.1")
+    p = argparse.ArgumentParser(description="Fetch OKX USDT-M swap data for v0.1")
     p.add_argument("--config", type=Path, default=None)
     args = p.parse_args(argv)
     cfg = load_config(args.config)
