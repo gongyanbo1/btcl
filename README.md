@@ -1,3 +1,59 @@
-# btcl
+# crypto-trend-lab v0.1
 
-crypto-trend-lab v0.1 lives here.
+Research lab for a locked five-coin USDT-M universe. Not a live trading
+system. Reports list computed numbers and modeling assumptions only.
+
+Universe (locked): core BTC, ETH; satellite SOL, BNB, XRP. See `UNIVERSE.md`
+and `PROJECT_SPEC.md`. Parameters live in `config/v0.yaml`.
+
+## Setup
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+## Fetch data
+
+Downloads Binance USDT-M perpetual OHLCV (1d, 4h) and funding history via
+ccxt, then caches CSV under `data/raw/`.
+
+```bash
+python -m crypto_trend_lab.fetch
+```
+
+If the network or exchange is unavailable the fetcher fails loudly and
+does **not** write fabricated prices. See `data/README.md`. Unit tests use
+tiny in-memory fixtures labeled as fake; they are not market data.
+
+## Run v0.1
+
+```bash
+python scripts/run_v0.py
+# or
+python -m crypto_trend_lab
+```
+
+Writes `reports/v0/` (csv, png, `assumptions.md`). If cached klines are
+missing, the pipeline still writes report files and records the skip in
+`assumptions.md`. It will not invent prices.
+
+Holdout metrics may be printed. Nothing is tuned on holdout.
+
+## Tests
+
+```bash
+pytest
+```
+
+Tests include a look-ahead check: mutating candles after time T must not
+change signals at t <= T.
+
+## Walk-forward
+
+`research/run_wf.py` is a stub. v0.1 does not implement walk-forward.
+
+```bash
+python research/run_wf.py   # raises NotImplementedError
+```
