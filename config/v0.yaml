@@ -1,0 +1,68 @@
+account:
+  starting_equity: 100000
+  reserve_pct: 0.55
+  trend_budget_pct: 0.30
+  swing_budget_pct: 0.15
+  max_leverage: 3.0
+  risk_per_trade: 0.01
+  risk_per_symbol: 0.007
+  risk_cluster_cap: 0.015
+  max_open_positions: 3
+  max_same_direction: 2
+  daily_loss_halt: 0.03
+  weekly_loss_halt: 0.07
+
+costs:
+  taker_fee: 0.0005
+  slippage_core: 0.0005
+  slippage_satellite: 0.0010
+  liquidation_buffer: 0.005
+  funding_enabled: true
+
+execution:
+  signal_on: close
+  fill_on: next_open
+  isolated_margin: true
+
+strategy:
+  name: v0_sma200_donchian20
+  daily_sma: 200
+  sma_slope_lookback: 5
+  entry_timeframe: 4h
+  breakout_lookback: 20
+  atr_period: 14
+  atr_stop_mult: 1.5
+  trail_atr_mult: 0
+  max_positions: 3
+  satellite_requires_btc_filter: true
+
+data:
+  exchange: okx
+  # Playbook settings.yaml → this file (config/v0.yaml).
+  # OKX public funding history is ~3 months. Gaps filled from Binance
+  # USDT-M public monthly zips (data.binance.vision). OKX wins on overlap.
+  # Venue mismatch is a data-source assumption, not a strategy change.
+  funding_gapfill: binance_vision
+  start: "2019-01-01"
+  timeframes:
+    - 1d
+    - 4h
+  min_daily_bars: 200
+  min_30d_quote_volume_usd: 200000000
+  symbols:
+    - {name: BTC/USDT:USDT, tier: core}
+    - {name: ETH/USDT:USDT, tier: core}
+    - {name: SOL/USDT:USDT, tier: satellite}
+    - {name: BNB/USDT:USDT, tier: satellite}
+    - {name: XRP/USDT:USDT, tier: satellite}
+
+splits:
+  design:
+    start: "2019-01-01"
+    end: "2021-12-31"
+  validate:
+    start: "2022-01-01"
+    end: "2024-12-31"
+  holdout:
+    start: "2025-01-01"
+    end: "2026-12-31"

@@ -1,0 +1,2 @@
+wfe,wfe_definition,n_windows,n_wfe_defined,mean_is_cagr,mean_oos_cagr,params_searched,concat_oos_cagr,wfe_concat_oos_over_mean_is
+1.6827507154628865,mean(oos_cagr / is_cagr) over windows with finite ratio,6,6,0.3461405941418745,0.19687923861321652,0,0.1461489930110611,0.42222436629654087

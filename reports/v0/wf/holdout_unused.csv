@@ -1,0 +1,2 @@
+slice,start,end,cagr,max_dd,trade_count,used_for_selection,used_for_wfe
+holdout_unused,2025-01-01 00:00:00+00:00,2026-12-31 00:00:00+00:00,0.0292167273660493,-0.2682271102101478,54,False,False

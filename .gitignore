@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+.env
+.DS_Store
+
+# Live market cache — never commit fabricated prices as real data
+data/raw/*.csv
+!data/raw/.gitkeep

@@ -1,0 +1,2 @@
+conclusion_kind,conclusion,n_cells,n_plateau_cells,plateau_cells,selected_winner,params_changed,holdout_used
+plateau,Plateau: neighboring cells have similar Sharpe and max DD on design+validate. No winner is selected. Locked v0.1 params stay SMA 200 / lookback 20.,9,3,sma150_lb15;sma150_lb20;sma200_lb15,,False,False
