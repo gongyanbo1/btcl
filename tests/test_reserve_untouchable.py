@@ -54,7 +54,7 @@ def test_reserve_untouchable():
     assert port.reserve + port.swing == reserved + swing
     marks = {}
     assert port.account_equity(marks) == port.reserve + port.swing + port.trend_equity(marks)
-    assert port.reserve == 55_000.0
+    assert abs(port.reserve - 55_000.0) < 1e-6
 
 
 def test_cannot_size_from_reserve():

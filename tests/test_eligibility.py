@@ -51,12 +51,12 @@ def test_eligibility_passes_when_both_met():
 
 def test_eligibility_blocks_new_entries_in_backtest():
     cfg = fake_cfg()
-    # Plenty of trend/breakout structure but only 80 daily bars.
-    daily = trending_daily(periods=80, start_price=10000.0, drift=0.01, volume=80_000.0)
+    # SMA200 can fire, but 30d quote volume is far below $200M.
+    daily = trending_daily(periods=260, start_price=10000.0, drift=0.004, volume=1.0)
     fourh = fourh_from_daily(daily, breakout_last=True, side=1)
     market = market_from(
         {"BTC/USDT:USDT": symbol_data("BTC/USDT:USDT", "core", daily, fourh)}
     )
     result = run_backtest(market, cfg)
     assert result.portfolio.trades == []
-    assert any("min_daily_bars" in s for s in result.portfolio.skip_log)
+    assert any("min_30d_quote_volume" in s for s in result.portfolio.skip_log)

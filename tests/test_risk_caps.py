@@ -67,11 +67,29 @@ def test_risk_caps_cluster_limit():
     cfg = fake_cfg()
     port = Portfolio(cfg)
     eq = cfg.initial_trend()
-    # 0.8% + 0.8% = 1.6% > 1.5% cluster.
-    r1 = 0.008 * eq
-    r2 = 0.008 * eq
-    assert _open(port, "BTC/USDT:USDT", +1, r1, eq)
-    ok, why = port.can_open("ETH/USDT:USDT", +1, r2, eq)
+    # Booked risk 0.9% + new 0.7% = 1.6% > 1.5%. The first size is injected
+    # (as if trend equity was higher at that fill) so the cluster check is
+    # the binding constraint rather than risk_per_symbol.
+    size = SizeResult(
+        qty=1.0,
+        notional=1000.0,
+        margin=1000.0,
+        leverage=1.0,
+        risk_amount=0.009 * eq,
+        stop_price=90.0,
+        stop_distance=10.0,
+    )
+    port.open_position(
+        "BTC/USDT:USDT",
+        "core",
+        +1,
+        size,
+        fill_px=100.0,
+        fee=0.5,
+        ts=pd.Timestamp("2021-06-01", tz="UTC"),
+        atr=10.0,
+    )
+    ok, why = port.can_open("ETH/USDT:USDT", +1, 0.007 * eq, eq)
     assert ok is False
     assert why == "cluster_cap"
 
