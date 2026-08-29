@@ -218,10 +218,10 @@ def write_reports(
     notes.append(f"trade_count={len(result.portfolio.trades)}")
     notes.append(f"skip_log_n={len(result.portfolio.skip_log)}")
     notes.append(
-        f"final_reserve={result.portfolio.reserve} "
-        f"(locked, initial={cfg.initial_reserve()})"
+        f"final_reserve={result.portfolio.reserve:.2f} "
+        f"(locked, initial={cfg.initial_reserve():.2f})"
     )
-    notes.append(f"final_swing={result.portfolio.swing} (idle)")
+    notes.append(f"final_swing={result.portfolio.swing:.2f} (idle)")
     if result.portfolio.equity_points:
         last = result.portfolio.equity_points[-1]
         notes.append(f"final_trend_equity={last['trend_equity']}")
@@ -229,4 +229,10 @@ def write_reports(
         notes.append("final_trend_equity=n/a (no bars)")
     runtime = "\n".join(f"- {n}" for n in notes) if notes else "- none"
     (out / "assumptions.md").write_text(ASSUMPTIONS.format(runtime_notes=runtime))
+    if result.portfolio.trades or (not equity.empty):
+        (out / "status.txt").write_text("RAN_WITH_OHLCV\n")
+    else:
+        (out / "status.txt").write_text(
+            "NO_MARKET_DATA — splits skipped; prices were not fabricated.\n"
+        )
     return out

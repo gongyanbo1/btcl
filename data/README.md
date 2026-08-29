@@ -28,9 +28,13 @@ CSV columns for OHLCV: `timestamp,open,high,low,close,volume,quote_volume`
 If download fails, the fetcher exits non-zero and prints the error.
 It does **not** synthesize close prices, volume, or funding rates.
 
+Binance USDT-M (`fapi.binance.com`) may return HTTP 451 from some
+regions. That is a location block, not a reason to invent prices. Fetch
+again from a network Binance allows.
+
 `scripts/run_v0.py` will still emit `reports/v0/` with empty/skipped
-splits and a loud note in `assumptions.md`. Those skipped numbers are
-not market results.
+splits and a loud note in `assumptions.md` plus `status.txt`. Those
+skipped numbers are not market results.
 
 ## What is not here
 

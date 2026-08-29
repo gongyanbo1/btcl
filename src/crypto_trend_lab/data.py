@@ -241,6 +241,17 @@ def fetch_and_cache(cfg: Config, root: Path | None = None, exchange=None) -> Mar
     except Exception as exc:  # noqa: BLE001
         raise DataUnavailableError(f"ccxt exchange init failed: {exc}") from exc
 
+    try:
+        ex.load_markets()
+    except Exception as exc:  # noqa: BLE001
+        raise DataUnavailableError(
+            "EXCHANGE UNAVAILABLE — no fabricated prices written. "
+            f"{type(exc).__name__}: {exc}\n"
+            "If this is HTTP 451, Binance is blocking this location. "
+            "Re-run `python -m crypto_trend_lab.fetch` from an allowed network. "
+            "See data/README.md."
+        ) from exc
+
     market = MarketData(source="ccxt")
     errors: list[str] = []
     for spec in cfg.symbols:
