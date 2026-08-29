@@ -89,3 +89,4 @@ degree of freedom. Nothing below is a return forecast.
 - final_reserve=55000.00 (locked, initial=55000.00)
 - final_swing=15000.00 (idle)
 - final_trend_equity=20990.50113812062
+- Grid segment 3 (SMA ∈ {150,200,250} × lookback ∈ {15,20,30}) writes `reports/v0/grid/`. Evaluation is design+validate only. Holdout is not used. No winner is selected.
