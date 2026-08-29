@@ -51,10 +51,13 @@ pytest
 Tests include a look-ahead check: mutating candles after time T must not
 change signals at t <= T.
 
-## Walk-forward
+## Walk-forward (segment 2)
 
-`research/run_wf.py` is a stub. v0.1 does not implement walk-forward.
+Fixed locked v0.1 parameters. Train 24 months, test 6 months, step 6
+months. No parameter grid. Holdout is not used to select anything.
 
 ```bash
-python research/run_wf.py   # raises NotImplementedError
+python research/run_wf.py
 ```
+
+Writes `reports/v0/wf/` (OOS table, concatenated OOS equity csv/png, WFE).

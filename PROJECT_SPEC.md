@@ -81,9 +81,12 @@ For design, validate, and holdout separately (and combined, clearly labeled):
 
 NEVER write sentences like "this will make X% a year".
 
-## Walk-forward
+## Walk-forward (segment 2)
 
-`research/run_wf.py` is an empty shell. v0.1 does not implement walk-forward or any parameter grid.
+`research/run_wf.py` evaluates the locked v0.1 parameter set on a rolling
+schedule: train 24 months, test 6 months, step 6 months. No grid. No
+selection in test windows. Holdout is not used to pick anything. Outputs
+live under `reports/v0/wf/`.
 
 ## Implementation order
 

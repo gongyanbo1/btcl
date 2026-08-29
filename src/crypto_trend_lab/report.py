@@ -95,6 +95,8 @@ degree of freedom. Nothing below is a return forecast.
   metrics use the continuous path; per-split CAGR/max_dd slice the curve.
   Capital is not reset at split boundaries.
 - Holdout numbers may appear. They were not used to choose parameters.
+- Walk-forward segment 2 (fixed locked params, no grid) writes
+  `reports/v0/wf/`. Holdout is unused for selection and for WFE.
 
 ## Runtime notes
 
