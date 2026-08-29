@@ -23,6 +23,22 @@ def max_drawdown(equity: pd.Series) -> float:
     return float(dd.min())
 
 
+def sharpe(equity: pd.Series, periods_per_year: float) -> float:
+    """Annualized Sharpe of simple returns, rf=0. Not a return promise."""
+    if equity.empty or len(equity) < 3:
+        return float("nan")
+    rets = equity.astype(float).pct_change().dropna()
+    if len(rets) < 2:
+        return float("nan")
+    sd = float(rets.std(ddof=1))
+    if sd == 0 or not math.isfinite(sd):
+        return float("nan")
+    mean = float(rets.mean())
+    if not math.isfinite(mean) or periods_per_year <= 0:
+        return float("nan")
+    return float(mean / sd * math.sqrt(periods_per_year))
+
+
 def cagr(equity: pd.Series) -> float:
     if equity.empty or len(equity) < 2:
         return float("nan")

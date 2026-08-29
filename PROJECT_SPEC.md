@@ -88,6 +88,14 @@ schedule: train 24 months, test 6 months, step 6 months. No grid. No
 selection in test windows. Holdout is not used to pick anything. Outputs
 live under `reports/v0/wf/`.
 
+## Grid (segment 3)
+
+`research/run_grid.py` evaluates SMA ∈ {150, 200, 250} × lookback ∈
+{15, 20, 30} (9 cells, market-wide). Metrics: Sharpe, max DD, trade
+count on design+validate only. Mark a plateau if neighbors are similar;
+do not crown a winner. Holdout is not used to pick anything. Outputs
+live under `reports/v0/grid/`.
+
 ## Implementation order
 
 config → data → costs/sizing → signals/broker/backtest → metrics/report → run_v0 → tests → walkforward stub

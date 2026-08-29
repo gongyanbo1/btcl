@@ -61,3 +61,15 @@ python research/run_wf.py
 ```
 
 Writes `reports/v0/wf/` (OOS table, concatenated OOS equity csv/png, WFE).
+
+## Grid (segment 3)
+
+Locked 9-cell market-wide grid: SMA ∈ {150, 200, 250} × lookback ∈
+{15, 20, 30}. Evaluated on design+validate only. Does not select a
+winner and does not use holdout.
+
+```bash
+python research/run_grid.py --no-fetch
+```
+
+Writes `reports/v0/grid/` (9-cell table, Sharpe heatmap, conclusion).
