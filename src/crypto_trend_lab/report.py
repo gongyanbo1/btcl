@@ -40,6 +40,11 @@ degree of freedom. Nothing below is a return forecast.
   timestamp (typically 00:00/08:00/16:00 UTC). ccxt maps OKX `realizedRate`
   into `fundingRate`. Cost *numbers* stay taker 5bps / core slip 5bps /
   satellite slip 10bps; they are not OKX VIP schedule.
+- OKX public `funding-rate-history` only returned ~3 months of rates
+  (from 2026-05-25 in this fetch). Older timestamps get funding 0. Rates
+  are not invented. OKX swap listTimes observed: BTC/ETH/XRP 2019-11-12,
+  SOL 2021-01-22, BNB 2022-12-23. Daily history in this fetch starts
+  2020-01-01 for BTC/ETH/XRP (no 2019 klines returned).
 
 ## Signals
 

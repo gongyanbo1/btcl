@@ -1,1 +1,1 @@
-NO_MARKET_DATA — splits skipped; prices were not fabricated.
+RAN_WITH_OHLCV

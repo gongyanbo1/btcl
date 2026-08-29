@@ -5,20 +5,30 @@ degree of freedom. Nothing below is a return forecast.
 
 ## Data
 
-- Source: Binance USDT-M perps via ccxt (`binanceusdm` / `binance` swap).
+- Source: OKX USDT-margined perpetual swaps via ccxt (`okx`, defaultType=swap).
+  Venue change is a data-source assumption, not a strategy change. Public
+  symbols stay `BTC/USDT:USDT` etc.; native ids are `*-USDT-SWAP`.
 - Cached under `data/raw/` as CSV. If download fails, reports are written
   for empty/skipped splits and this file records the failure. Prices are
   never fabricated.
 - ccxt unified OHLCV has no quote-volume field. `quote_volume` is
-  approximated as `volume * close` for the 30-day eligibility sum.
+  approximated as `volume * close` (ccxt volume treated as base units;
+  OKX contractSize is not applied). Used for the 30-day eligibility sum.
 - Candle timestamps are period open, UTC. Daily close_time = open + 1d.
   4h close_time = open + 4h.
 - A 4h bar uses the last daily bar whose close_time <= that 4h close_time
   (`merge_asof` backward). The 20:00–00:00 4h bar therefore sees that
   day's completed daily filter; earlier 4h bars see the previous day.
 - Missing historical funding at a timestamp is treated as 0 (no invented rate).
-- Funding is applied at 00:00/08:00/16:00 UTC on open positions, using the
-  cached rate at that timestamp when present, marked on the 4h open.
+- Funding is applied on a 4h open when a historical OKX rate exists at that
+  timestamp (typically 00:00/08:00/16:00 UTC). ccxt maps OKX `realizedRate`
+  into `fundingRate`. Cost *numbers* stay taker 5bps / core slip 5bps /
+  satellite slip 10bps; they are not OKX VIP schedule.
+- OKX public `funding-rate-history` only returned ~3 months of rates
+  (from 2026-05-25 in this fetch). Older timestamps get funding 0. Rates
+  are not invented. OKX swap listTimes observed: BTC/ETH/XRP 2019-11-12,
+  SOL 2021-01-22, BNB 2022-12-23. Daily history in this fetch starts
+  2020-01-01 for BTC/ETH/XRP (no 2019 klines returned).
 
 ## Signals
 
@@ -72,16 +82,8 @@ degree of freedom. Nothing below is a return forecast.
 
 ## Runtime notes
 
-- CACHE MISSING or incomplete for: BTC/USDT:USDT, ETH/USDT:USDT, SOL/USDT:USDT, BNB/USDT:USDT, XRP/USDT:USDT
-- EXCHANGE UNAVAILABLE — no fabricated prices written. ExchangeNotAvailable: binanceusdm GET https://fapi.binance.com/fapi/v1/exchangeInfo 451  {
-  "code": 0,
-  "msg": "Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact customer service if you believe you received this message in error."
-}
-If this is HTTP 451, Binance is blocking this location. Re-run `python -m crypto_trend_lab.fetch` from an allowed network. See data/README.md.
-- LIVE DOWNLOAD FAILED. Using whatever real cache exists. NO FABRICATED PRICES. Reports on missing symbols/splits will be skipped.
-- No symbol 4h data available. Backtest produced no trades.
-- trade_count=0
-- skip_log_n=0
+- trade_count=1288
+- skip_log_n=349
 - final_reserve=55000.00 (locked, initial=55000.00)
 - final_swing=15000.00 (idle)
-- final_trend_equity=n/a (no bars)
+- final_trend_equity=20990.50113812062
