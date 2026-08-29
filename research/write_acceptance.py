@@ -350,10 +350,15 @@ def write_step1(ev: dict) -> Path:
         keep.append("enough trades (validate n>30)")
     else:
         discard.append("too few validate trades")
-    if not dd_nouse:
-        keep.append(f"max DD sleepable at {max_dd:.4f} (cut-risk line is >30%, do-not-use is >40%)")
+    if dd_nouse:
+        discard.append(f"validate DD {max_dd:.4f} >40% (do not use)")
+    elif dd_cut:
+        keep.append(
+            f"validate max DD {max_dd:.4f} is between 30% and 40% → cut risk if proceeding "
+            "(playbook: >30% cut risk, >40% do not use). Not a do-not-use."
+        )
     else:
-        discard.append("validate DD >40%")
+        keep.append(f"max DD {max_dd:.4f} under the 30% cut-risk line")
     if not blew_2022:
         keep.append(f"2022 did not blow the sleeve (min trend_equity={v['y22_min']})")
     else:

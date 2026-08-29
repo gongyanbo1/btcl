@@ -32,7 +32,7 @@ strategy:
   breakout_lookback: 20
   atr_period: 14
   atr_stop_mult: 1.5
-  trail_atr_mult: 0.25
+  trail_atr_mult: 0
   max_positions: 3
   satellite_requires_btc_filter: true
 

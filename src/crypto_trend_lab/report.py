@@ -103,7 +103,7 @@ degree of freedom. Nothing below is a return forecast.
 - Holdout numbers may appear. They were not used to choose parameters.
 - Walk-forward segment 2 (fixed locked params, no grid) writes
   `reports/v0/wf/`. Holdout is unused for selection and for WFE.
-- Grid segment 3 (SMA ∈ {150,200,250} × lookback ∈ {15,20,30}) writes
+- Grid segment 3 (SMA ∈ {{150,200,250}} × lookback ∈ {{15,20,30}}) writes
   `reports/v0/grid/`. Design+validate only. No winner. Holdout unused.
   Historical artifact under trail 0.25. All 9 Sharpes negative: no
   usable plateau. Locked SMA 200 / lookback 20 is the written spec,

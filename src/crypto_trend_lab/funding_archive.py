@@ -85,8 +85,11 @@ def parse_binance_vision_csv(text: str) -> pd.DataFrame:
 
 
 def _month_range(start_iso: str, end: datetime | None = None) -> list[tuple[int, int]]:
-    start = pd.Timestamp(start_iso, tz="UTC").to_period("M")
-    end_p = pd.Timestamp(end or datetime.now(timezone.utc)).tz_convert("UTC").to_period("M")
+    start = pd.Timestamp(start_iso, tz="UTC").tz_localize(None).to_period("M")
+    end_ts = pd.Timestamp(end or datetime.now(timezone.utc))
+    if end_ts.tzinfo is not None:
+        end_ts = end_ts.tz_convert("UTC").tz_localize(None)
+    end_p = end_ts.to_period("M")
     out: list[tuple[int, int]] = []
     cur = start
     while cur <= end_p:
