@@ -64,7 +64,8 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 1
 
-    market = load_or_fetch(cfg, fetch=False)
+    # Cache is now complete; still gap-fill funding (Binance vision) when fetching.
+    market = load_or_fetch(cfg, fetch=not args.no_fetch)
     if not market.has_ohlcv():
         print(
             "ERROR: no usable OHLCV cache after fetch. Refusing to invent prices.",
